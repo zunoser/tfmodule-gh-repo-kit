@@ -36,6 +36,7 @@ field only when a repository needs a different setting.
 | `allow_merge_commit`     | `false`  |                                               |
 | `allow_rebase_merge`     | `false`  |                                               |
 | `allow_squash_merge`     | `true`   |                                               |
+| `allow_auto_merge`       | `false`  | Lets a pull request merge once its checks pass. |
 | `allow_update_branch`    | `true`   | Suggest updating out-of-date PR branches.     |
 | `delete_branch_on_merge` | `true`   |                                               |
 | `vulnerability_alerts`   | `true`   | Dependabot alerts.                            |
@@ -47,6 +48,31 @@ later, reviewed changes.
 
 GitHub's template origin is preserved when importing repositories created
 from a template.
+
+## Default branch ruleset
+
+By default the module protects the default branch with a ruleset: changes go
+through a pull request, and the branch cannot be deleted or force-pushed. Set
+`default_branch_ruleset = null` to leave the branch unprotected.
+
+| Field                       | Default | Notes                                                                    |
+| --------------------------- | ------- | ------------------------------------------------------------------------ |
+| `required_approvals`        | `1`     |                                                                          |
+| `require_code_owner_review` | `true`  |                                                                          |
+| `required_status_checks`    | `[]`    | Check names reported by GitHub Actions.                                  |
+| `require_up_to_date_branch` | `false` | A pull request must contain the latest default branch before it merges.  |
+| `admin_bypass`              | `false` | Repository admins may push directly and merge without the checks.        |
+
+`require_up_to_date_branch` takes effect only when `required_status_checks` is
+not empty. It is off by default: with it on, every merge sends the other open
+pull requests back through a rebase and another run of the checks. Turn it on
+where a check is only meaningful against the latest default branch, such as a
+plan that is applied after the merge.
+
+`admin_bypass` suits a personally owned repository whose owner still pushes to
+the default branch, while pull requests from bots must pass the checks. With
+`general.allow_auto_merge` and `required_status_checks`, such a pull request
+can be set to merge by itself once the checks pass.
 
 ## Archived repositories
 

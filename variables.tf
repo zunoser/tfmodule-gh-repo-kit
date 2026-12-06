@@ -34,6 +34,7 @@ variable "general" {
     allow_merge_commit     = optional(bool, false)
     allow_rebase_merge     = optional(bool, false)
     allow_squash_merge     = optional(bool, true)
+    allow_auto_merge       = optional(bool, false)
     allow_update_branch    = optional(bool, true)
     delete_branch_on_merge = optional(bool, true)
     vulnerability_alerts   = optional(bool, true)
@@ -74,6 +75,8 @@ variable "default_branch_ruleset" {
     required_approvals        = optional(number, 1)
     require_code_owner_review = optional(bool, true)
     required_status_checks    = optional(set(string), [])
+    require_up_to_date_branch = optional(bool, false)
+    admin_bypass              = optional(bool, false)
   })
   default = {}
 }

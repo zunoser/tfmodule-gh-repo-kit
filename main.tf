@@ -14,6 +14,7 @@ resource "github_repository" "this" {
   allow_merge_commit  = var.general.allow_merge_commit
   allow_rebase_merge  = var.general.allow_rebase_merge
   allow_squash_merge  = var.general.allow_squash_merge
+  allow_auto_merge    = var.general.allow_auto_merge
   allow_update_branch = var.general.allow_update_branch
 
   archive_on_destroy     = true
@@ -90,6 +91,16 @@ resource "github_repository_ruleset" "default_branch" {
     }
   }
 
+  dynamic "bypass_actors" {
+    for_each = var.default_branch_ruleset.admin_bypass ? [1] : []
+
+    content {
+      actor_type  = "RepositoryRole"
+      actor_id    = 5 # admin
+      bypass_mode = "always"
+    }
+  }
+
   rules {
     deletion         = true
     non_fast_forward = true
@@ -98,7 +109,7 @@ resource "github_repository_ruleset" "default_branch" {
       for_each = length(var.default_branch_ruleset.required_status_checks) == 0 ? [] : [var.default_branch_ruleset.required_status_checks]
 
       content {
-        strict_required_status_checks_policy = true
+        strict_required_status_checks_policy = var.default_branch_ruleset.require_up_to_date_branch
 
         dynamic "required_check" {
           for_each = required_status_checks.value
